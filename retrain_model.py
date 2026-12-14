@@ -41,7 +41,7 @@ preprocessor = ColumnTransformer([
 #Best settings from grid search
 tweedie_model = Pipeline([
     ("prep", preprocessor),
-    ("model", TweedieRegressor(power=1.9, alpha=0.1, max_iter=1000))  # adjust alpha if you remember the best one
+    ("model", TweedieRegressor(power=1.9, alpha=1.0, max_iter=1000))  # adjust alpha if you remember the best one
 ])
 
 tweedie_model.fit(X_train, y_train, model__sample_weight=w_train)
