@@ -1,4 +1,4 @@
-# Insurance Pure Premium Modeling
+Markdown# Insurance Pure Premium Modeling
 
 Predicting the pure premium (expected claim cost per unit of exposure) on the French Motor Third-Party Liability dataset (freMTPL2).
 
@@ -59,16 +59,16 @@ The Tweedie distribution with power between 1 and 2 is a Poisson-Gamma mixture t
 - Clear communication of modeling trade-offs
 
 ## Project Structure
+```
 ├── app.py                          # Streamlit demo app
-
 ├── tweedie_pure_premium.pkl        # Saved best Tweedie model
-
 ├── pure_premium_modeling.ipynb     # Full analysis notebook
+├── requirements.txt
+└── README.md
+```
 
-└── README.mdText
-## Running the Streamlit App
+## View the Streamlit App
 
-1. Clone the repository
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
+Use the interactive demo to enter policy details and get a pure premium prediction from the tuned Tweedie model (power=1.9).
+
+[Launch the Pure Premium Predictor](https://insurance-pure-premium-tweedie.streamlit.app/)
