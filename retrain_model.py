@@ -7,19 +7,20 @@ from sklearn.pipeline import Pipeline
 from sklearn.linear_model import TweedieRegressor
 import joblib
 
+# Load data — adjust paths if your CSVs are in a different location
 freq = pd.read_csv("C:/Users/adyke/OneDrive/Desktop/Insurance_Dataset/freMTPL2freq.csv")
 sev = pd.read_csv("C:/Users/adyke/OneDrive/Desktop/Insurance_Dataset/freMTPL2sev.csv")
-
+# Aggregate severity and merge (same as notebook)
 sev_agg = sev.groupby("IDpol")["ClaimAmount"].sum().reset_index()
 df = freq.merge(sev_agg, on="IDpol", how="left")
 df["ClaimAmount"] = df["ClaimAmount"].fillna(0)
 
-#Clip and create target
+# Clip extremes (same as notebook)
 df["ClaimNb"] = df["ClaimNb"].clip(upper=4)
 df["ClaimAmount"] = df["ClaimAmount"].clip(upper=200_000)
 df["PurePremium"] = df["ClaimAmount"] / df["Exposure"]
 
-#Prepare the modeling data
+# Modeling dataframe
 df_model = df.drop(columns=["IDpol", "ClaimNb", "ClaimAmount"])
 
 X = df_model.drop(columns=["PurePremium"])
@@ -38,14 +39,15 @@ preprocessor = ColumnTransformer([
     ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), categorical_features)
 ])
 
-#Best settings from grid search
+# Final best Tweedie (power=1.9, alpha=1.0)
 tweedie_model = Pipeline([
     ("prep", preprocessor),
-    ("model", TweedieRegressor(power=1.9, alpha=1.0, max_iter=1000))  # adjust alpha if you remember the best one
+    ("model", TweedieRegressor(power=1.9, alpha=1.0, max_iter=1000))
 ])
 
 tweedie_model.fit(X_train, y_train, model__sample_weight=w_train)
 
-#Save
 joblib.dump(tweedie_model, "tweedie_pure_premium.pkl")
-print("Model re-saved with modern scikit-learn")
+print("Model re-saved successfully")
+print("Power:", tweedie_model.named_steps["model"].power)
+print("Alpha:", tweedie_model.named_steps["model"].alpha)
